@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>IronTimer — gym rest timer that runs with your screen off</title>
+<meta name="description" content="IronTimer is a free iPhone rest timer for the gym. The countdown runs on the Lock Screen and Dynamic Island with the screen off, the alert mixes over your music and fires in silent mode, and AirPods voice control keeps your hands on the bar.">
+<link rel="canonical" href="https://jch1023.github.io/gym-timer-pages/">
+<link rel="icon" href="assets/icon-180.png" sizes="180x180">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jch1023.github.io/gym-timer-pages/">
+<meta property="og:title" content="IronTimer — gym rest timer that runs with your screen off">
+<meta property="og:description" content="Free iPhone rest timer. The countdown lives on the Lock Screen and Dynamic Island, the alert mixes over your music and fires in silent mode. No ads, no sign-up.">
+<meta property="og:image" content="https://jch1023.github.io/gym-timer-pages/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="IronTimer — gym rest timer that runs with your screen off">
+<meta name="twitter:description" content="Free iPhone rest timer. Countdown on the Lock Screen and Dynamic Island, alert over your music, silent-mode friendly. No ads, no sign-up.">
+<meta name="twitter:image" content="https://jch1023.github.io/gym-timer-pages/assets/og.jpg">
+<style>
+  :root {
+    --bg: #08080a;
+    --panel: #121216;
+    --panel-2: #17171c;
+    --line: #26262e;
+    --text: #f3f3f5;
+    --muted: #a0a0aa;
+    --accent: #ff5a1f;
+    --accent-2: #ffb020;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; height: auto; }
+  .wrap { width: min(1120px, 100% - 40px); margin: 0 auto; }
+
+  /* header */
+  .site-head {
+    position: sticky; top: 0; z-index: 20;
+    backdrop-filter: blur(14px);
+    background: rgba(8,8,10,.78);
+    border-bottom: 1px solid var(--line);
+  }
+  .site-head .wrap { display: flex; align-items: center; gap: 14px; min-height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.2px; text-decoration: none; }
+  .brand img { width: 30px; height: 30px; border-radius: 8px; }
+  .head-nav { margin-left: auto; display: flex; align-items: center; gap: 22px; }
+  .head-nav a { color: var(--muted); text-decoration: none; font-size: 15px; }
+  .head-nav a:hover { color: var(--text); }
+  @media (max-width: 720px) { .head-nav { display: none; } }
+
+  /* buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    padding: 13px 22px; border-radius: 999px; text-decoration: none;
+    font-weight: 700; font-size: 16px; line-height: 1.2;
+    border: 1px solid transparent; transition: transform .15s ease, filter .15s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-store { background: var(--text); color: #08080a; }
+  .btn-store .apple { font-size: 19px; line-height: 1; }
+  .btn-ghost { border-color: var(--line); color: var(--text); background: transparent; }
+  .btn-small { padding: 9px 16px; font-size: 14px; }
+
+  /* hero */
+  .hero { position: relative; overflow: hidden; padding: 76px 0 44px; }
+  .hero::before {
+    content: ""; position: absolute; inset: -30% -20% auto -20%; height: 780px;
+    background:
+      radial-gradient(closest-side at 22% 40%, rgba(255,90,31,.30), transparent 70%),
+      radial-gradient(closest-side at 78% 30%, rgba(255,176,32,.16), transparent 70%);
+    filter: blur(8px); pointer-events: none;
+  }
+  .hero .wrap { position: relative; display: grid; grid-template-columns: 1.05fr .95fr; gap: 54px; align-items: center; }
+  .eyebrow {
+    display: inline-block; font-size: 13px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--accent-2); font-weight: 700; margin: 0 0 18px;
+  }
+  h1 {
+    font-size: clamp(38px, 5.2vw, 62px); line-height: 1.04; letter-spacing: -1.6px;
+    margin: 0 0 20px; font-weight: 800;
+  }
+  h1 .off { color: var(--accent); }
+  .hero p.lead { font-size: 19px; color: #d5d5db; margin: 0 0 26px; max-width: 34em; }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 28px; padding: 0; list-style: none; }
+  .facts li {
+    font-size: 14px; color: var(--muted); border: 1px solid var(--line);
+    background: rgba(255,255,255,.02); padding: 6px 12px; border-radius: 999px;
+  }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .hero-note { font-size: 14px; color: var(--muted); margin: 16px 0 0; }
+
+  .device {
+    border-radius: 42px; padding: 10px; background: linear-gradient(180deg,#26262e,#111114);
+    box-shadow: 0 40px 90px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.06) inset;
+    max-width: 340px; margin-left: auto;
+  }
+  .device img { border-radius: 33px; width: 100%; }
+  @media (max-width: 900px) {
+    .hero { padding-top: 52px; }
+    .hero .wrap { grid-template-columns: 1fr; gap: 40px; }
+    .device { margin: 0 auto; max-width: 300px; }
+  }
+
+  /* sections */
+  section { padding: 72px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: clamp(26px, 3.2vw, 36px); letter-spacing: -.8px; margin: 0 0 14px; line-height: 1.15; }
+  .section-lead { color: var(--muted); max-width: 62ch; margin: 0 0 38px; }
+
+  /* features */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 900px) { .grid-3 { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 620px) { .grid-3 { grid-template-columns: 1fr; } }
+  .card {
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 22px;
+  }
+  .card h3 { font-size: 18px; margin: 0 0 8px; letter-spacing: -.3px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  .card .kicker {
+    display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 12px;
+  }
+
+  /* screens */
+  .screens { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 1fr); gap: 20px; overflow-x: auto; padding-bottom: 10px; scroll-snap-type: x mandatory; }
+  .screens figure { margin: 0; scroll-snap-align: start; }
+  .screens img { border-radius: 20px; border: 1px solid var(--line); background: #0f0f13; }
+  .screens figcaption { margin-top: 12px; font-size: 14.5px; color: var(--muted); }
+  .screens figcaption strong { display: block; color: var(--text); font-size: 15.5px; margin-bottom: 2px; }
+  .note { font-size: 13.5px; color: #7f7f89; margin-top: 16px; }
+
+  /* timers */
+  .timers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 8px; }
+  @media (max-width: 760px) { .timers { grid-template-columns: 1fr; } }
+  .timers > div { border-left: 2px solid var(--accent); padding: 2px 0 2px 18px; }
+  .timers h3 { margin: 0 0 6px; font-size: 18px; }
+  .timers p { margin: 0; color: var(--muted); font-size: 15.5px; }
+
+  /* limits */
+  .limits { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 26px; }
+  .limits h2 { font-size: 24px; }
+  .limits ul { margin: 12px 0 0; padding-left: 20px; color: #d2d2d8; }
+  .limits li { margin-bottom: 10px; }
+  .limits li:last-child { margin-bottom: 0; }
+
+  /* download */
+  .download { text-align: center; padding: 78px 0; }
+  .download .device-inline { width: 64px; height: 64px; border-radius: 16px; margin: 0 auto 20px; box-shadow: 0 12px 30px rgba(255,90,31,.25); }
+  .download p { color: var(--muted); max-width: 46ch; margin: 0 auto 26px; }
+  .download .cta-row { justify-content: center; }
+
+  footer { border-top: 1px solid var(--line); padding: 30px 0 46px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 26px; align-items: center; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 18px; }
+  footer a { text-decoration: none; color: var(--muted); }
+  footer a:hover { color: var(--text); }
+  footer .spacer { margin-left: auto; }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "IronTimer",
+  "url": "https://jch1023.github.io/gym-timer-pages/",
+  "applicationCategory": "HealthApplication",
+  "operatingSystem": "iOS 26.0 or later",
+  "installUrl": "https://apps.apple.com/kr/app/id6833829005",
+  "inLanguage": ["en", "ko"],
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "author": { "@type": "Person", "name": "Changho Jeong" },
+  "description": "Free iPhone gym rest timer. The rest countdown runs on the Lock Screen and Dynamic Island with the screen off, the alert mixes over playing music and fires in silent mode, and AirPods voice commands control it hands-free.",
+  "featureList": [
+    "Rest countdown on the Lock Screen and Dynamic Island",
+    "Alert scheduled ahead of time, mixed over music, fires in silent mode",
+    "Sets left shown as plates on a barbell",
+    "On-device voice commands such as set done",
+    "Three themes: Redline, Furnace, Combat HUD",
+    "S/A/B grade card at the end of a session"
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/icon-512.png" alt="IronTimer app icon" width="30" height="30">IronTimer</a>
+    <nav class="head-nav">
+      <a href="#features">Features</a>
+      <a href="#screens">Screens</a>
+      <a href="#timers">Timers</a>
+      <a href="#limits">Limits</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="support.html">Support</a>
+    </nav>
+    <a class="btn btn-store btn-small" href="https://apps.apple.com/kr/app/id6833829005">Download</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Free iPhone app · iOS 26.0 or later</p>
+        <h1>Gym rest timer that runs with your screen <span class="off">off</span>.</h1>
+        <p class="lead">Tap “set done” and the rest counts down on the Lock Screen and Dynamic Island — screen off, music playing, silent mode on. No unlocking the phone between sets.</p>
+        <ul class="facts">
+          <li>Free</li>
+          <li>No ads</li>
+          <li>No sign-up</li>
+          <li>No account</li>
+          <li>Records stay on your iPhone</li>
+        </ul>
+        <div class="cta-row">
+          <a class="btn btn-store" href="https://apps.apple.com/kr/app/id6833829005"><span class="apple">&#63743;</span> Download on the App Store</a>
+          <a class="btn btn-ghost" href="#features">See what it does</a>
+        </div>
+        <p class="hero-note">iPhone only. iOS 26.0 or later. Built by one lifter who got tired of unlocking his phone.</p>
+      </div>
+      <div class="device">
+        <img src="assets/lock.jpg" width="414" height="900" alt="iPhone Lock Screen showing the IronTimer rest countdown with a pause button">
+      </div>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>The rest time you can see without touching the phone</h2>
+      <p class="section-lead">IronTimer is built around one moment: the 30 seconds between sets. Everything below is a decision made for that moment.</p>
+
+      <div class="grid-3">
+        <article class="card">
+          <span class="kicker">Lock Screen</span>
+          <h3>Countdown on the Lock Screen and Dynamic Island</h3>
+          <p>The rest time, set count and progress bar stay on the Lock Screen, with a pause button right there. On iPhones with Dynamic Island it shows at the top of the screen too.</p>
+        </article>
+        <article class="card">
+          <span class="kicker">Audio</span>
+          <h3>Alert over your music, in silent mode</h3>
+          <p>The alert sound is scheduled ahead of time, so it mixes over whatever you are playing and fires in silent mode. With sound turned off, a notification tells you while the screen is off.</p>
+        </article>
+        <article class="card">
+          <span class="kicker">Progress</span>
+          <h3>Plates instead of a set count</h3>
+          <p>Every finished set adds a plate to the barbell on screen. Sets left are a picture you read at a glance instead of a number you have to parse.</p>
+        </article>
+        <article class="card">
+          <span class="kicker">Hands-free</span>
+          <h3>“Set done” into your AirPods</h3>
+          <p>Say “set done”, “pause” or “add 10s” and keep your hands on the bar. Speech is recognised on the device only; audio and text are never sent to a server.</p>
+        </article>
+        <article class="card">
+          <span class="kicker">Themes</span>
+          <h3>Three free themes, sounds included</h3>
+          <p>Redline (a tachometer), Furnace (molten metal rising) and Combat HUD (a target closing in). A theme changes the alert sounds, background audio and Lock Screen colour, not just the visuals.</p>
+        </article>
+        <article class="card">
+          <span class="kicker">Finish</span>
+          <h3>An S/A/B grade card</h3>
+          <p>A session ends with a grade based on how you ran it. Save the card to Photos, or share it as a Story image.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="screens">
+    <div class="wrap">
+      <h2>Screens</h2>
+      <p class="section-lead">Real screens from the app. Swipe sideways.</p>
+      <div class="screens">
+        <figure>
+          <img src="assets/lock.jpg" width="414" height="900" alt="Lock Screen with the IronTimer rest countdown, set count and pause button" loading="lazy">
+          <figcaption><strong>Rest timer on the Lock Screen</strong>The countdown, set count and progress stay visible with the screen off, and you can pause from there.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/run.jpg" width="414" height="900" alt="IronTimer workout screen with a large countdown and a barbell showing plates for finished sets" loading="lazy">
+          <figcaption><strong>Sets left as plates</strong>Each finished set adds a plate to the barbell, and the time is readable from across the rack.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/voice.jpg" width="414" height="900" alt="IronTimer listening for the voice command set done" loading="lazy">
+          <figcaption><strong>Hands-free with AirPods</strong>Say “set done”, “pause” or “add 10s”. Speech is recognised on the device only.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/themes.jpg" width="414" height="900" alt="IronTimer themes: Furnace, Redline and Combat HUD" loading="lazy">
+          <figcaption><strong>Three themes</strong>Redline, Furnace and Combat HUD change the visuals, alert sounds, background audio and Lock Screen colour.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/end.jpg" width="414" height="900" alt="IronTimer results screen with an S grade, sets, workout time and streak" loading="lazy">
+          <figcaption><strong>An S/A/B grade at the end</strong>Finish a session and get a grade card you can save to Photos or share as a Story image.</figcaption>
+        </figure>
+      </div>
+      <p class="note">These screenshots show the Korean interface. The app runs in Korean and English.</p>
+    </div>
+  </section>
+
+  <section id="timers">
+    <div class="wrap">
+      <h2>Three timers in one app</h2>
+      <p class="section-lead">The one you used last is waiting on the start screen, so a session begins with one tap.</p>
+      <div class="timers">
+        <div>
+          <h3>Rest timer</h3>
+          <p>Finish a set, tap “set done”, and the rest counts down. It tells you when the rest is over.</p>
+        </div>
+        <div>
+          <h3>Interval</h3>
+          <p>Set work time, rest time and the number of sets. Preparation time, cycles and a finishing cooldown are optional.</p>
+        </div>
+        <div>
+          <h3>Stopwatch</h3>
+          <p>It sounds at the interval you choose and counts a set each time it sounds.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="wrap">
+      <div class="limits">
+        <h2>What it does not do — read this first</h2>
+        <ul>
+          <li><strong>iPhone only.</strong> iOS 26.0 or later is required. There is no iPad, Android or web version.</li>
+          <li><strong>No reviews yet.</strong> The app is new; it has just been published and has no App Store reviews so far.</li>
+          <li><strong>No account, no ads, no purchases.</strong> There is nothing to sign up for and nothing to buy inside the app.</li>
+          <li><strong>Nothing leaves the phone.</strong> Workout records and settings are stored on the iPhone only; the app has no server, no analytics and no ads.</li>
+          <li><strong>Korean and English.</strong> The interface and voice prompts come in both languages.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="download">
+    <div class="wrap">
+      <img class="device-inline" src="assets/icon-512.png" width="64" height="64" alt="IronTimer app icon">
+      <h2>Free on the App Store</h2>
+      <p>If you have an iPhone on iOS 26 or later, you can try it today. If something is annoying, the support page has the address for that.</p>
+      <div class="cta-row">
+        <a class="btn btn-store" href="https://apps.apple.com/kr/app/id6833829005"><span class="apple">&#63743;</span> Download on the App Store</a>
+        <a class="btn btn-ghost" href="support.html">Support</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>IronTimer by Changho Jeong</span>
+    <nav>
+      <a href="privacy.html">Privacy policy</a>
+      <a href="support.html">Support</a>
+      <a href="mailto:jeongch7@gmail.com">jeongch7@gmail.com</a>
+    </nav>
+    <span class="spacer"></span>
+    <a href="https://apps.apple.com/kr/app/id6833829005">App Store</a>
+  </div>
+</footer>
+
+</body>
+</html>
